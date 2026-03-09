@@ -1,6 +1,11 @@
 namespace MarketPlace.Enums;
 
-public class Category
+public enum Category
 {
-    
+    Electronics,
+    ClothingAndAccessories, 
+    FurnitureAndHome,
+    BooksAndMedia,
+    SportsAndOutdoor,
+    Other
 }

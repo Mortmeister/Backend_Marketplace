@@ -1,6 +1,7 @@
 namespace MarketPlace.Enums;
 
-public class ListingStatus
+public enum ListingStatus
 {
-    
+    Available,
+    Sold
 }
