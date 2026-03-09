@@ -1,6 +1,6 @@
 namespace MarketPlace.Models;
 
-public class Reviews
+public class Review
 {
     
 }
