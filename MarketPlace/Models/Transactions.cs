@@ -1,6 +1,6 @@
 namespace MarketPlace.Models;
 
-public class Transactions
+public class Transaction
 {
     
 }
