@@ -13,6 +13,7 @@ public class User
     public string Username { get; }
     public string Password { get; }
     
+    //TODO assign more spesific exception types. 
     private void ValidatePassword(string password)
     {
         bool hasNumber = password.Any(c => char.IsDigit(c));
