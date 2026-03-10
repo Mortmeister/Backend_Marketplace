@@ -66,8 +66,4 @@ public class User
     public List<ItemListing> Items { get; } = new List<ItemListing>();
     public List<Transaction> Purchases { get; } = new List<Transaction>();
     public List<Review> ReviewsReceived { get; } = new List<Review>();
-    
-    
 }
-
-
