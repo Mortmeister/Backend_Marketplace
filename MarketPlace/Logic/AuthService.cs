@@ -25,6 +25,7 @@ public class AuthService
     
     public User RegisterUser(string username, string password)
     {
+        
         foreach (var profile in userProfiles)
         {
             if (username == profile.Username)
@@ -40,14 +41,14 @@ public class AuthService
     
     public User AuthenticateUser(string username, string password)
     {
+        
         User authenticatedUser = userProfiles
             .FirstOrDefault(u=>u.Username == username && u.Password == password);
-
+        
         if (authenticatedUser == null)
         {
             throw new Exception("Invalid username or password");
         }
-        
         return authenticatedUser;
     }
 }
