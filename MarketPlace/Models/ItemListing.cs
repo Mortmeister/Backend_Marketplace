@@ -1,6 +1,32 @@
 namespace MarketPlace.Models;
+using MarketPlace.Enums;
 
+/// <summary>
+/// Store listing title
+// description -- should be required.
+// price -- Should be required. 
+// category -- can be blank
+// condition - should be required. 
+// seller - should be required. 
+// listing status  - should be set to available be default at creation. 
+/// </summary>
 public class ItemListing
 {
+    public string Title { get; set; }
+    public string Description { get; set; }
+    public float Price { get; set; }
+    public Category Category { get; set; }
+    public Condition Condition { get; set; }
+    public User Seller { get; private set; }
+    public ListingStatus ListingStatus { get; private set; } =  ListingStatus.Available;
+
     
+    // We dont want anyone else to set the seller, but we also want it to be required. Therefore we say if seller is null, throw new exception. 
+    public ItemListing(string title, int price, Condition condition, User seller)
+    {
+        Title = title;
+        Price = price;
+        Condition = condition;
+        Seller = seller ?? throw new ArgumentNullException(nameof(seller));
+    }
 }
