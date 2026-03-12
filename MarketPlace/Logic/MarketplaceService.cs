@@ -45,4 +45,13 @@ public class MarketplaceService
         return Listings
             .Where(l =>l.ListingStatus == ListingStatus.Available).ToList();
     }
+    
+    
+    // Need to say ItemListing? because if the LINQ query cant find a matching product it returns null. 
+    public ItemListing? GetListingById(int id)
+    {
+        // where the input from the user matches the id. 
+        ItemListing? productById = GetAllAvailableListings().FirstOrDefault(l => l.Id == id);
+        return productById;
+    }
 }

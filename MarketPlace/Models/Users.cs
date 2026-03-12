@@ -68,3 +68,5 @@ public class User
     public List<Transaction> Purchases { get; } = new List<Transaction>();
     public List<Review> ReviewsReceived { get; } = new List<Review>();
 }
+
+// buyer and seller? 

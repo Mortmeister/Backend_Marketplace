@@ -1,4 +1,6 @@
-﻿using MarketPlace.Logic;
+﻿using MarketPlace.Enums;
+using MarketPlace.Logic;
+using MarketPlace.Models;
 using MarketPlace.Ui;
 
 namespace MarketPlace;
@@ -18,7 +20,14 @@ class Program
     static void Main(string[] args)
     {
         AuthService authService = new AuthService();
-        MainMenu menu = new MainMenu(authService);
+        MarketplaceService marketplaceService = new MarketplaceService();
+        MainMenu menu = new MainMenu(authService,  marketplaceService);
+        
+        User bob = authService.RegisterUser("testUser", "testPassword1");
+        User Jane = authService.RegisterUser("Hahaha", "Test123");
+        marketplaceService.CreateListing("testListing", "great product", 799, Condition.Good, Category.Electronics,bob);
+        marketplaceService.CreateListing("testListing2", "ok product", 1004799, Condition.New, Category.Electronics,bob);
+        marketplaceService.CreateListing("testListing3", "bad product", 9, Condition.Fair, Category.Electronics,bob);
 
         menu.Show(); // Hand control to MainMenu
     }
