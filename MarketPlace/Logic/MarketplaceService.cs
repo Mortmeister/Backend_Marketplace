@@ -39,4 +39,10 @@ public class MarketplaceService
         Listings.Add(newItem);
         seller.Items.Add(newItem);
     }
+    
+    public List<ItemListing> GetAllAvailableListings()
+    {
+        return Listings
+            .Where(l =>l.ListingStatus == ListingStatus.Available).ToList();
+    }
 }
