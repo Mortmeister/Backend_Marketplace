@@ -28,6 +28,7 @@ class Program
         marketplaceService.CreateListing("testListing", "great product", 799, Condition.Good, Category.Electronics,bob);
         marketplaceService.CreateListing("testListing2", "ok product", 1004799, Condition.New, Category.Electronics,bob);
         marketplaceService.CreateListing("testListing3", "bad product", 9, Condition.Fair, Category.Electronics,bob);
+        marketplaceService.CreateListing("Keyword", "bad product", 9, Condition.Fair, Category.Electronics,bob);
 
         menu.Show(); // Hand control to MainMenu
     }

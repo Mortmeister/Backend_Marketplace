@@ -60,4 +60,11 @@ public class MarketplaceService
         ItemListing? productById = GetAllAvailableListings().FirstOrDefault(l => l.Id == id);
         return productById;
     }
+
+    
+    // this returns a list. If not null, we need to display the title of the product in question.
+    public List <ItemListing>? GetListingByKeyword(string title)
+    {
+        return Listings.Where(l => l.Title.ToLower().Contains(title.ToLower()) || l.Description.ToLower().Contains(title.ToLower())).ToList();
+    }
 }
