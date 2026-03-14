@@ -23,7 +23,7 @@ public class MarketplaceService
 {
     private List<ItemListing> Listings { get; } = new List<ItemListing>();
 
-    public void CreateListing(string title, string? description, int price, Condition condition, Category? category, User seller)
+    public void CreateListing(string title, string? description, decimal price, Condition condition, Category? category, User seller)
     {
         ItemListing newItem = new ItemListing(title, price, condition, seller);
         newItem.Category = category ?? Category.Other;
@@ -36,6 +36,12 @@ public class MarketplaceService
         {
             newItem.Description = "No description has been added to this listing";
         }
+
+        if (price < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(price));
+        }
+        
         Listings.Add(newItem);
         seller.Items.Add(newItem);
     }
@@ -47,7 +53,7 @@ public class MarketplaceService
     }
     
     
-    // Need to say ItemListing? because if the LINQ query cant find a matching product it returns null. 
+    
     public ItemListing? GetListingById(int id)
     {
         // where the input from the user matches the id. 
