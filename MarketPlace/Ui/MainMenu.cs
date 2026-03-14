@@ -90,9 +90,17 @@ public class MainMenu
          counter++;
       }
    }
-   
- 
-  
+
+   private void HandleSearchListing()
+   {
+      Console.WriteLine("Search Listing by title or description");
+      string? title = Console.ReadLine();
+
+      foreach (var match in _marketplaceService.GetListingByKeyword(title))
+      {
+         Console.WriteLine($"{match.Id}: {match.Title}");
+      }
+   }
    
    private void HandleCreateListing()
    {
@@ -248,6 +256,19 @@ public class MainMenu
             
                break;
             case "4":
+               try
+               {
+                  HandleSearchListing();
+                  Console.WriteLine("Please select a listing");
+                  int productChoice= Convert.ToInt32(Console.ReadLine());
+                  ShowListingsDetails(productChoice);
+               }
+               catch (Exception e)
+               {
+                  Console.WriteLine(e.Message);
+               }
+               break;
+            case "5":
                ExitMessage();
                return;
             default:
@@ -304,7 +325,8 @@ public class MainMenu
       Console.WriteLine("1. Register");
       Console.WriteLine("2. Login");
       Console.WriteLine("3. Browse available listings");
-      Console.WriteLine("4. Exit");
+      Console.WriteLine("4. Search for listings");
+      Console.WriteLine("5. Exit");
    }
    
    public void ShowLoggedInMenu()
