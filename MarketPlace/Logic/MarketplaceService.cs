@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using MarketPlace.Enums;
 using MarketPlace.Models;
 
@@ -23,6 +24,7 @@ public class MarketplaceService
 {
     private List<ItemListing> Listings { get; } = new List<ItemListing>();
 
+
     public void CreateListing(string title, string? description, decimal price, Condition condition, Category? category, User seller)
     {
         ItemListing newItem = new ItemListing(title, price, condition, seller);
@@ -45,6 +47,29 @@ public class MarketplaceService
         Listings.Add(newItem);
         seller.Items.Add(newItem);
     }
+
+    
+    // When a purchase is made, the transaction should be stored in both the seller and the buyers transaction list. 
+    // We ensure the buyer is not the seller first and foremost. 
+    // Then we say that the buyer == User buyer,
+    // We add the purchase to the transaction list purchases
+    // and vice versa add the transaction to the sales list. 
+    public void PurchaseListing( User buyer,ItemListing product)
+    {
+        Transaction purchase = new Transaction(buyer, product);
+        product.ListingStatus = ListingStatus.Sold;
+        
+
+        if (purchase.ItemListing.Seller == buyer)
+        {
+            throw new Exception("Seller cannot buy their own items");
+        }
+        product.Buyer =  buyer;
+        buyer.Purchases.Add(purchase);
+        product.Seller.Sales.Add(purchase);
+    }
+
+
     
     public List<ItemListing> GetAllAvailableListings()
     {
@@ -65,11 +90,11 @@ public class MarketplaceService
     // this returns a list. If not null, we need to display the title of the product in question.
     public List <ItemListing>? GetListingByKeyword(string title)
     {
-        return Listings.Where(l => l.Title.ToLower().Contains(title.ToLower()) || l.Description.ToLower().Contains(title.ToLower())).ToList();
+        return GetAllAvailableListings().Where(l => l.Title.ToLower().Contains(title.ToLower()) || l.Description.ToLower().Contains(title.ToLower())).ToList();
     }
 
     public List<ItemListing>? GetListingByCategory(Category category)
     {
-        return Listings.Where(l => l.Category == category).ToList();
+        return GetAllAvailableListings().Where(l => l.Category == category).ToList();
     }
 }

@@ -25,25 +25,31 @@ namespace MarketPlace.Ui;
 public class MainMenu
 {
    User _currentUser;
-   private AuthService _authService { get;}
-   private MarketplaceService _marketplaceService { get;}
-   
-   private AuthMenu _authMenu { get;}
-   private ListingMenu _listingMenu { get;}
-   private CreateListingMenu _createListingMenu { get;}
+   ItemListing? _currentListing;
+   private AuthService _authService { get; }
+   private MarketplaceService _marketplaceService { get; }
 
-   public MainMenu(AuthService authenticationService , MarketplaceService marketplaceService)
+   private AuthMenu _authMenu { get; }
+   private ListingMenu _listingMenu { get; }
+   private CreateListingMenu _createListingMenu { get; }
+   private TransactionMenu _transactionMenu { get; }
+   private List<Transaction> _transactions { get; }
+
+   public MainMenu(AuthService authenticationService, MarketplaceService marketplaceService)
    {
       _authService = authenticationService;
       _marketplaceService = marketplaceService;
       _authMenu = new AuthMenu(_authService);
       _listingMenu = new ListingMenu(_marketplaceService);
-      _createListingMenu =  new CreateListingMenu(_marketplaceService);
+      _createListingMenu = new CreateListingMenu(_marketplaceService);
+      _transactionMenu = new TransactionMenu();
+      _transactions = new List<Transaction>();
+
    }
-   
-   
+
+
    // UI MESSAGES
-   private void InvalidOption()  
+   private void InvalidOption()
    {
       Console.WriteLine("Invalid option");
    }
@@ -52,7 +58,7 @@ public class MainMenu
    {
       Console.WriteLine($"Goodbye! We hope to see you again soon");
    }
-   
+
    // MENU LOOPS
    public void RunMenuLoop()
    {
@@ -65,26 +71,27 @@ public class MainMenu
             case "1":
                try
                {
-                 _authMenu.HandleRegisterUser();
+                  _authMenu.HandleRegisterUser();
                }
                catch (Exception ex)
                {
                   Console.WriteLine($"error message: {ex}");
                }
+
                break;
             case "2":
                try
                {
-                  _currentUser =_authMenu.HandleLoginUser();
+                  _currentUser = _authMenu.HandleLoginUser();
                   RunLoggedInMenu();
                }
                catch (Exception ex)
                {
                   Console.WriteLine($"error message: {ex}");
                }
-            
+
                break;
-            case "6":
+            case "3":
                ExitMessage();
                return;
             default:
@@ -93,6 +100,7 @@ public class MainMenu
          }
       }
    }
+
    public void RunLoggedInMenu()
    {
       while (true)
@@ -110,20 +118,23 @@ public class MainMenu
                {
                   Console.WriteLine($"error message: {ex}");
                }
+
                break;
             case "2":
                try
                {
                   _listingMenu.ShowAvailableListings();
                   Console.WriteLine("Please select a listing");
-                  int productChoice= Convert.ToInt32(Console.ReadLine());
+                  int productChoice = Convert.ToInt32(Console.ReadLine());
                   _listingMenu.ShowListingsDetails(productChoice);
+                  _currentListing = _marketplaceService.GetListingById(productChoice);
+                  HandlePurchase(_currentListing);
                }
                catch (Exception ex)
                {
                   Console.WriteLine($"error message: {ex.Message}");
                }
-            
+
                break;
             case "3":
                try
@@ -131,13 +142,14 @@ public class MainMenu
                   _listingMenu.HandleSearchListing();
                   // This could be made into a method
                   Console.WriteLine("Please select a listing");
-                  int productChoice= Convert.ToInt32(Console.ReadLine());
+                  int productChoice = Convert.ToInt32(Console.ReadLine());
                   _listingMenu.ShowListingsDetails(productChoice);
                }
                catch (Exception e)
                {
                   Console.WriteLine(e.Message);
                }
+
                break;
             case "4":
                try
@@ -145,15 +157,27 @@ public class MainMenu
                   _listingMenu.HandleFilterListing();
                   // This could be made into a method
                   Console.WriteLine("Please select a listing");
-                  int productChoice= Convert.ToInt32(Console.ReadLine());
+                  int productChoice = Convert.ToInt32(Console.ReadLine());
                   _listingMenu.ShowListingsDetails(productChoice);
+                  _currentListing = _marketplaceService.GetListingById(productChoice);
+                  HandlePurchase(_currentListing);
                }
                catch (Exception e)
                {
                   Console.WriteLine(e.Message);
                }
+
                break;
             case "5":
+                  SeeTransactionList();
+                  return;
+            case "6":
+               SeeProductsForSale();
+               return;
+            case "7":
+               SeeSales();
+               return;
+            case "8":
                ExitMessage();
                return;
             default:
@@ -162,7 +186,7 @@ public class MainMenu
          }
       }
    }
-   
+
    // MENU INTERFACE
    public void ShowMenu()
    {
@@ -171,7 +195,7 @@ public class MainMenu
       Console.WriteLine("2. Login");
       Console.WriteLine("3. Exit");
    }
-   
+
    public void ShowLoggedInMenu()
    {
       if (_currentUser != null)
@@ -182,8 +206,18 @@ public class MainMenu
          Console.WriteLine("2. Browse available listings");
          Console.WriteLine("3. Search for listings");
          Console.WriteLine("4. Filter by category");
-         Console.WriteLine("5. Log out");
+         Console.WriteLine("5. My purchases");
+         Console.WriteLine("6. My Items for sale");
+         Console.WriteLine("7. My sales");
+         Console.WriteLine("8. Log out");
       }
+   }
+
+   public void ShowPurchaseOptions()
+   {
+      Console.WriteLine("Chose an option");
+      Console.WriteLine("1. Purchase");
+      Console.WriteLine("2. Go back");
    }
 
    public void Show()
@@ -191,7 +225,65 @@ public class MainMenu
       Console.WriteLine("Welcome to the Marketplace");
       RunMenuLoop();
    }
+   
+   public void SeeTransactionList()
+{
+    foreach (var product in _currentUser.Purchases)
+    {
+        Console.WriteLine($"Title: {product.ItemListing.Title}");
+        Console.WriteLine($"Description: {product.ItemListing.Price}");
+        Console.WriteLine($"Seller: {product.ItemListing.Seller.Username}");
+        Console.WriteLine($"Buyer: {_currentUser.Username}");
+    }
 }
+
+   public void SeeProductsForSale()
+   {
+      foreach (var product in _currentUser.Items)
+      {
+         Console.WriteLine($"Title: {product.Title}");
+      }
+   }
+   public void SeeSales()
+   {
+      foreach (var product in _currentUser.Sales)
+      {
+         Console.WriteLine($"Title: {product.ItemListing.Title}");
+         Console.WriteLine($"Description: {product.ItemListing.Buyer.Username}");
+      }
+   }
+   
+   public void HandlePurchase(ItemListing itemListing)
+   {
+      while (true)
+      {
+         ShowPurchaseOptions();
+         string option = Console.ReadLine();   
+      
+         switch (option)
+         {
+            case "1":
+            {
+               _marketplaceService.PurchaseListing(_currentUser, itemListing);
+               return;
+            }
+            case "2":
+            {
+               return;
+            }
+            default:
+               InvalidOption();
+               break;
+         }
+      }
+   }
+   
+}
+
+
+
+
+// Old menu before refactor.
 /*public class MainMenu
 {
    User currentUser = null;

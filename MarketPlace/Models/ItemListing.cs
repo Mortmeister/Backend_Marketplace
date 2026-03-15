@@ -19,8 +19,9 @@ public class ItemListing
     public decimal Price { get; set; }
     public Category Category { get; set; }
     public Condition Condition { get; set; }
-    public User Seller { get; private set; }
-    public ListingStatus ListingStatus { get; private set; } =  ListingStatus.Available;
+    public User Seller { get; set; }
+    public User Buyer { get; set; }
+    public ListingStatus ListingStatus { get; set; } =  ListingStatus.Available;
     
 
     
