@@ -35,7 +35,7 @@ public class CreateListingMenu
          return conditions[GetValidChoice(1, conditions.Count)-1];
    }
    
-   Category SelectCategory(){
+   public Category SelectCategory(){
       Console.WriteLine("Enter Category: ");
       ShowCategories();
          var categories = HandleEnumToList<Category>();
@@ -53,6 +53,8 @@ public class CreateListingMenu
          counter++;
       }
    }
+   
+   
    public void ShowConditions(){
       var conditions = HandleEnumToList<Condition>();
    

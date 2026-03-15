@@ -84,34 +84,7 @@ public class MainMenu
                }
             
                break;
-            case "3":
-               try
-               {
-                  _listingMenu.ShowAvailableListings();
-                  Console.WriteLine("Please select a listing");
-                  int productChoice= Convert.ToInt32(Console.ReadLine());
-                  _listingMenu.ShowListingsDetails(productChoice);
-               }
-               catch (Exception ex)
-               {
-                  Console.WriteLine($"error message: {ex.Message}");
-               }
-            
-               break;
-            case "4":
-               try
-               {
-                  _listingMenu.HandleSearchListing();
-                  Console.WriteLine("Please select a listing");
-                  int productChoice= Convert.ToInt32(Console.ReadLine());
-                  _listingMenu.ShowListingsDetails(productChoice);
-               }
-               catch (Exception e)
-               {
-                  Console.WriteLine(e.Message);
-               }
-               break;
-            case "5":
+            case "6":
                ExitMessage();
                return;
             default:
@@ -148,10 +121,39 @@ public class MainMenu
                }
                catch (Exception ex)
                {
-                  Console.WriteLine($"error message: {ex}");
+                  Console.WriteLine($"error message: {ex.Message}");
                }
+            
                break;
             case "3":
+               try
+               {
+                  _listingMenu.HandleSearchListing();
+                  // This could be made into a method
+                  Console.WriteLine("Please select a listing");
+                  int productChoice= Convert.ToInt32(Console.ReadLine());
+                  _listingMenu.ShowListingsDetails(productChoice);
+               }
+               catch (Exception e)
+               {
+                  Console.WriteLine(e.Message);
+               }
+               break;
+            case "4":
+               try
+               {
+                  _listingMenu.HandleFilterListing();
+                  // This could be made into a method
+                  Console.WriteLine("Please select a listing");
+                  int productChoice= Convert.ToInt32(Console.ReadLine());
+                  _listingMenu.ShowListingsDetails(productChoice);
+               }
+               catch (Exception e)
+               {
+                  Console.WriteLine(e.Message);
+               }
+               break;
+            case "5":
                ExitMessage();
                return;
             default:
@@ -167,9 +169,7 @@ public class MainMenu
       Console.WriteLine("Please select an option");
       Console.WriteLine("1. Register");
       Console.WriteLine("2. Login");
-      Console.WriteLine("3. Browse available listings");
-      Console.WriteLine("4. Search for listings");
-      Console.WriteLine("5. Exit");
+      Console.WriteLine("3. Exit");
    }
    
    public void ShowLoggedInMenu()
@@ -180,7 +180,9 @@ public class MainMenu
          Console.WriteLine("Please select an option");
          Console.WriteLine("1. Create a listing");
          Console.WriteLine("2. Browse available listings");
-         Console.WriteLine("3. Log out");
+         Console.WriteLine("3. Search for listings");
+         Console.WriteLine("4. Filter by category");
+         Console.WriteLine("5. Log out");
       }
    }
 

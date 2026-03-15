@@ -6,6 +6,7 @@ namespace MarketPlace.Ui;
 public class ListingMenu
 {
     private MarketplaceService _marketplaceService { get; }
+    private CreateListingMenu _createListingMenu;
 
     public void HandleSearchListing()
     {
@@ -13,6 +14,17 @@ public class ListingMenu
         string? title = Console.ReadLine();
 
         foreach (var match in _marketplaceService.GetListingByKeyword(title))
+        {
+            Console.WriteLine($"{match.Id}: {match.Title}");
+        }
+    }
+
+    public void HandleFilterListing()
+    {
+        _createListingMenu = new CreateListingMenu(_marketplaceService);
+        Console.WriteLine("Filter Listing by category");
+        var category = _createListingMenu.SelectCategory();
+        foreach (var match in _marketplaceService.GetListingByCategory(category))
         {
             Console.WriteLine($"{match.Id}: {match.Title}");
         }
