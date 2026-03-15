@@ -21,7 +21,7 @@ class Program
     {
         AuthService authService = new AuthService();
         MarketplaceService marketplaceService = new MarketplaceService();
-        MainMenu menu = new MainMenu(authService,  marketplaceService);
+        MainMenu menu = new MainMenu(authService, marketplaceService);
         
         User bob = authService.RegisterUser("testUser", "testPassword1");
         User Jane = authService.RegisterUser("Hahaha", "Test123");

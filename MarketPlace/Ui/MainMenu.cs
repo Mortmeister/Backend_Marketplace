@@ -19,7 +19,178 @@ namespace MarketPlace.Ui;
 // 2. SEARCH FOR LISTING
 // 
 
+
+
+
 public class MainMenu
+{
+   User _currentUser;
+   private AuthService _authService { get;}
+   private MarketplaceService _marketplaceService { get;}
+   
+   private AuthMenu _authMenu { get;}
+   private ListingMenu _listingMenu { get;}
+   private CreateListingMenu _createListingMenu { get;}
+
+   public MainMenu(AuthService authenticationService , MarketplaceService marketplaceService)
+   {
+      _authService = authenticationService;
+      _marketplaceService = marketplaceService;
+      _authMenu = new AuthMenu(_authService);
+      _listingMenu = new ListingMenu(_marketplaceService);
+      _createListingMenu =  new CreateListingMenu(_marketplaceService);
+   }
+   
+   
+   // UI MESSAGES
+   private void InvalidOption()  
+   {
+      Console.WriteLine("Invalid option");
+   }
+
+   private void ExitMessage()
+   {
+      Console.WriteLine($"Goodbye! We hope to see you again soon");
+   }
+   
+   // MENU LOOPS
+   public void RunMenuLoop()
+   {
+      while (true)
+      {
+         ShowMenu();
+         string choice = Console.ReadLine();
+         switch (choice)
+         {
+            case "1":
+               try
+               {
+                 _authMenu.HandleRegisterUser();
+               }
+               catch (Exception ex)
+               {
+                  Console.WriteLine($"error message: {ex}");
+               }
+               break;
+            case "2":
+               try
+               {
+                  _currentUser =_authMenu.HandleLoginUser();
+                  RunLoggedInMenu();
+               }
+               catch (Exception ex)
+               {
+                  Console.WriteLine($"error message: {ex}");
+               }
+            
+               break;
+            case "3":
+               try
+               {
+                  _listingMenu.ShowAvailableListings();
+                  Console.WriteLine("Please select a listing");
+                  int productChoice= Convert.ToInt32(Console.ReadLine());
+                  _listingMenu.ShowListingsDetails(productChoice);
+               }
+               catch (Exception ex)
+               {
+                  Console.WriteLine($"error message: {ex.Message}");
+               }
+            
+               break;
+            case "4":
+               try
+               {
+                  _listingMenu.HandleSearchListing();
+                  Console.WriteLine("Please select a listing");
+                  int productChoice= Convert.ToInt32(Console.ReadLine());
+                  _listingMenu.ShowListingsDetails(productChoice);
+               }
+               catch (Exception e)
+               {
+                  Console.WriteLine(e.Message);
+               }
+               break;
+            case "5":
+               ExitMessage();
+               return;
+            default:
+               InvalidOption();
+               break;
+         }
+      }
+   }
+   public void RunLoggedInMenu()
+   {
+      while (true)
+      {
+         ShowLoggedInMenu();
+         string choice = Console.ReadLine();
+         switch (choice)
+         {
+            case "1":
+               try
+               {
+                  _createListingMenu.HandleCreateListing(_currentUser);
+               }
+               catch (Exception ex)
+               {
+                  Console.WriteLine($"error message: {ex}");
+               }
+               break;
+            case "2":
+               try
+               {
+                  _listingMenu.ShowAvailableListings();
+                  Console.WriteLine("Please select a listing");
+                  int productChoice= Convert.ToInt32(Console.ReadLine());
+                  _listingMenu.ShowListingsDetails(productChoice);
+               }
+               catch (Exception ex)
+               {
+                  Console.WriteLine($"error message: {ex}");
+               }
+               break;
+            case "3":
+               ExitMessage();
+               return;
+            default:
+               InvalidOption();
+               break;
+         }
+      }
+   }
+   
+   // MENU INTERFACE
+   public void ShowMenu()
+   {
+      Console.WriteLine("Please select an option");
+      Console.WriteLine("1. Register");
+      Console.WriteLine("2. Login");
+      Console.WriteLine("3. Browse available listings");
+      Console.WriteLine("4. Search for listings");
+      Console.WriteLine("5. Exit");
+   }
+   
+   public void ShowLoggedInMenu()
+   {
+      if (_currentUser != null)
+      {
+         Console.WriteLine($"Logged in: {_currentUser.Username}");
+         Console.WriteLine("Please select an option");
+         Console.WriteLine("1. Create a listing");
+         Console.WriteLine("2. Browse available listings");
+         Console.WriteLine("3. Log out");
+      }
+   }
+
+   public void Show()
+   {
+      Console.WriteLine("Welcome to the Marketplace");
+      RunMenuLoop();
+   }
+}
+/*public class MainMenu
 {
    User currentUser = null;
    private AuthService _authService { get;}
@@ -30,7 +201,8 @@ public class MainMenu
       _authService = authenticationService;
       _marketplaceService = marketplaceService;
    }
-
+   
+   
    // We want a global method for choices when picking a category and condition. It should be dynammic, meaning that if the length of values in an 
    // enum is five. Only choice between 1-5 is valid.  int min should be 1 and max should be list.length.
    
@@ -346,5 +518,5 @@ public class MainMenu
       Console.WriteLine("Welcome to the Marketplace");
       RunMenuLoop();
    }
-}
+}*/
 
