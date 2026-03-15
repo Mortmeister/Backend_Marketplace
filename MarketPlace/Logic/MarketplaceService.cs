@@ -67,4 +67,9 @@ public class MarketplaceService
     {
         return Listings.Where(l => l.Title.ToLower().Contains(title.ToLower()) || l.Description.ToLower().Contains(title.ToLower())).ToList();
     }
+
+    public List<ItemListing>? GetListingByCategory(Category category)
+    {
+        return Listings.Where(l => l.Category == category).ToList();
+    }
 }
