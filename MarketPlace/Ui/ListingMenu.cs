@@ -33,9 +33,11 @@ public class ListingMenu
     public void ShowAvailableListings()
     {
         Console.WriteLine("Available listings");
+        Console.WriteLine($"{"ID", -5 } {"Title", -20} {"Price", -10} {"Condition", -10} {"Category", -10}");
         foreach (var product in _marketplaceService.GetAllAvailableListings())
         {
-            Console.WriteLine($"{product.Id}: {product.Title}");
+            Console.WriteLine($"{product.Id, -5} {product.Title, -20} {product.Price, -10} {product.Condition, -10} {product.Category,-10}");
+            
         }
     }
     
@@ -45,13 +47,13 @@ public class ListingMenu
         ItemListing productById =_marketplaceService.GetListingById(id);
         if (productById != null)
         {
-            Console.WriteLine($"Title: {productById.Title}");
+            Console.WriteLine($"====={productById.Title}=====");
+            Console.WriteLine($"Seller: {productById.Seller.Username}");   
             Console.WriteLine($"Price: {productById.Price}");
-            Console.WriteLine($"Description: {productById.Description}");
             Console.WriteLine($"Condition: {productById.Condition}");
             Console.WriteLine($"Category: {productById.Category}");
-            Console.WriteLine($"ListingStatus: {productById.ListingStatus}");
-            Console.WriteLine($"Seller: {productById.Seller.Username}");   
+            Console.WriteLine($"Description: {productById.Description}");
+            Console.WriteLine("______________________________");
         }
         else
         {

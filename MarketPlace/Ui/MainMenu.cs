@@ -32,7 +32,10 @@ public class MainMenu
    private AuthMenu _authMenu { get; }
    private ListingMenu _listingMenu { get; }
    private CreateListingMenu _createListingMenu { get; }
+   
+   // superficial?
    private TransactionMenu _transactionMenu { get; }
+   // superficial? 
    private List<Transaction> _transactions { get; }
 
    public MainMenu(AuthService authenticationService, MarketplaceService marketplaceService)
@@ -144,6 +147,8 @@ public class MainMenu
                   Console.WriteLine("Please select a listing");
                   int productChoice = Convert.ToInt32(Console.ReadLine());
                   _listingMenu.ShowListingsDetails(productChoice);
+                  _currentListing = _marketplaceService.GetListingById(productChoice);
+                  HandlePurchase(_currentListing);
                }
                catch (Exception e)
                {
@@ -169,14 +174,14 @@ public class MainMenu
 
                break;
             case "5":
-                  SeeTransactionList();
-                  return;
+                  SeePurchases();
+                  break;
             case "6":
                SeeProductsForSale();
-               return;
+               break;
             case "7":
                SeeSales();
-               return;
+               break;
             case "8":
                ExitMessage();
                return;
@@ -207,7 +212,7 @@ public class MainMenu
          Console.WriteLine("3. Search for listings");
          Console.WriteLine("4. Filter by category");
          Console.WriteLine("5. My purchases");
-         Console.WriteLine("6. My Items for sale");
+         Console.WriteLine("6. My Listings");
          Console.WriteLine("7. My sales");
          Console.WriteLine("8. Log out");
       }
@@ -226,31 +231,106 @@ public class MainMenu
       RunMenuLoop();
    }
    
-   public void SeeTransactionList()
-{
-    foreach (var product in _currentUser.Purchases)
-    {
-        Console.WriteLine($"Title: {product.ItemListing.Title}");
-        Console.WriteLine($"Description: {product.ItemListing.Price}");
-        Console.WriteLine($"Seller: {product.ItemListing.Seller.Username}");
-        Console.WriteLine($"Buyer: {_currentUser.Username}");
-    }
-}
+   public void SeePurchases()
+   {
+       foreach (var product in _currentUser.Purchases)
+       {
+          if (_currentUser.Purchases != null)
+          {
+             Console.WriteLine($"Title: {product.ItemListing.Title}");
+             Console.WriteLine($"Description: {product.ItemListing.Price}");
+             Console.WriteLine($"Seller: {product.ItemListing.Seller.Username}");
+             Console.WriteLine($"Buyer: {_currentUser.Username}");
+             Console.WriteLine($"Review score: {product.ItemListing.Review.Score}");
+             Console.Write($"Review comment: {product.ItemListing.Review.Comment}");
+          }
+       }
 
+       if (_currentUser.Purchases.Count == 0)
+       {
+         Console.WriteLine("No purchases yet.");
+       }
+       
+       Console.WriteLine("Press any key to continue");
+       Console.ReadKey();
+   }
+
+   
+   // When someone purchases my product, it should not be visible in My Listings. 
    public void SeeProductsForSale()
    {
       foreach (var product in _currentUser.Items)
       {
-         Console.WriteLine($"Title: {product.Title}");
+         if (product.ListingStatus == ListingStatus.Available && _currentUser.Items != null)
+         {
+           Console.WriteLine($"Title: {product.Title}");
+         }
+         
       }
+      if (_currentUser.Items.Count == 0)
+      {
+         Console.WriteLine("You have no active listings for sale.");   
+      }
+      
+      Console.WriteLine("Press any key to continue");
+      Console.ReadKey();
    }
    public void SeeSales()
    {
       foreach (var product in _currentUser.Sales)
       {
-         Console.WriteLine($"Title: {product.ItemListing.Title}");
-         Console.WriteLine($"Description: {product.ItemListing.Buyer.Username}");
+         if (_currentUser.Sales.Count != 0)
+         {
+            Console.WriteLine($"Title: {product.ItemListing.Title}");
+            Console.WriteLine($"Description: {product.ItemListing.Buyer.Username}");
+            Console.WriteLine($"Review score: {product.ItemListing.Review.Score}");
+            Console.Write($"Review comment: {product.ItemListing.Review.Comment}");   
+         }
       }
+
+      if (_currentUser.Sales.Count == 0)
+      {
+         Console.WriteLine("You haven't made any sales yet");
+      }
+      
+      Console.WriteLine($"Average rating: {_marketplaceService.CalculateReviewAverage(_currentUser)}");
+      Console.WriteLine("Press any key to continue");
+      Console.ReadKey();
+   }
+
+   public void HandleReview()
+   {
+      Console.WriteLine("Please leave a review");
+      Console.WriteLine("Please leave a score 1-6");
+      int score;
+      while (true) 
+      {
+         // For now we will force a price. One could imagine it is possible to give away free stuff. 
+         string input = Console.ReadLine();
+         bool success = int.TryParse(input, out score);
+         if (success && score > 0 && score <= 6)
+         {
+            break;
+         }
+
+         if (!success)
+         {
+            Console.WriteLine("Score must be a number");
+         }
+
+         if (score <= 0)
+         {
+            Console.WriteLine("A score must be greater than zero ");  
+         }
+         if (score >= 6)
+         {
+            Console.WriteLine("A score cannot be higher than 6 ");  
+         }
+      }
+      Console.WriteLine("Please leave a comment (optional");
+      string comment = Console.ReadLine();
+      _marketplaceService.LeaveReview(_currentListing, score, comment);
+      
    }
    
    public void HandlePurchase(ItemListing itemListing)
@@ -265,6 +345,7 @@ public class MainMenu
             case "1":
             {
                _marketplaceService.PurchaseListing(_currentUser, itemListing);
+               HandleReview();
                return;
             }
             case "2":
@@ -279,338 +360,3 @@ public class MainMenu
    }
    
 }
-
-
-
-
-// Old menu before refactor.
-/*public class MainMenu
-{
-   User currentUser = null;
-   private AuthService _authService { get;}
-   private MarketplaceService _marketplaceService { get;}
-
-   public MainMenu(AuthService authenticationService , MarketplaceService marketplaceService)
-   {
-      _authService = authenticationService;
-      _marketplaceService = marketplaceService;
-   }
-   
-   
-   // We want a global method for choices when picking a category and condition. It should be dynammic, meaning that if the length of values in an 
-   // enum is five. Only choice between 1-5 is valid.  int min should be 1 and max should be list.length.
-   
-   
-   private void ShowConditions(){
-      var conditions = HandleEnumToList<Condition>();
-   
-      int counter = 1;
-      foreach (Condition condition in conditions)
-      {
-         Console.WriteLine($"{counter}: {condition}");
-         counter++;
-      }
-   }
-
-   int GetValidChoice(int min, int max)
-   {
-      while (true)
-      {
-         if (int.TryParse(Console.ReadLine(), out int choice)
-             && choice >= min && choice <= max)
-         {
-            return choice;
-         }
-
-         Console.Write("Invalid selection. Try again: ");
-      }
-   }
-   
-   //
-   List<T> HandleEnumToList<T>(){
-    return Enum.GetValues(typeof(T)).Cast<T>().ToList();
-   }
-   
-   Condition SelectConditions(){
-      Console.WriteLine("Enter Condition: ");
-      ShowConditions();
-         var conditions = HandleEnumToList<Condition>();
-         return conditions[GetValidChoice(1, conditions.Count)-1];
-   }
-   
-   Category SelectCategory(){
-      Console.WriteLine("Enter Category: ");
-      ShowCategories();
-         var categories = HandleEnumToList<Category>();
-          
-         return categories[GetValidChoice(1, categories.Count)-1];
-   }
-   
-   private void ShowCategories(){
-      var categories = HandleEnumToList<Category>();
-   
-      int counter = 1;
-      foreach (Category category in categories)
-      {
-         Console.WriteLine($"{counter}: {category}");
-         counter++;
-      }
-   }
-
-   private void HandleSearchListing()
-   {
-      Console.WriteLine("Search Listing by title or description");
-      string? title = Console.ReadLine();
-
-      foreach (var match in _marketplaceService.GetListingByKeyword(title))
-      {
-         Console.WriteLine($"{match.Id}: {match.Title}");
-      }
-   }
-   
-   private void HandleCreateListing()
-   {
-      
-      Console.WriteLine("Create listing");
-      Console.WriteLine("Enter Title: ");
-      string title = Console.ReadLine();
-      
-      Console.WriteLine("Enter Description: ");
-      string description = Console.ReadLine();
-      
-      Console.WriteLine("Enter Price: ");
-      int price;
-      while (true) 
-      {
-         // For now we will force a price. One could imagine it is possible to give away free stuff. 
-         string input = Console.ReadLine();
-         bool success = int.TryParse(input, out price);
-         if (success && price > 0)
-         {
-            break;
-         }
-
-         if (!success)
-         {
-            Console.WriteLine("Price must be a number");
-         }
-
-         if (price <= 0)
-         {
-            Console.WriteLine("Price must be greater than zero ");  
-         }
-      }
-      _marketplaceService.CreateListing(title,description, price, SelectConditions(), SelectCategory(),currentUser );
-   }
-   
-
-
-   // AUTH
-   private void HandleRegisterUser()
-   {
-      Console.WriteLine("Register a new user: ");
-      Console.WriteLine("Enter Username: ");
-      string username = Console.ReadLine();
-      Console.WriteLine("Enter password: ");
-      string password = Console.ReadLine();
-      _authService.RegisterUser(username, password);
-      Console.WriteLine($"Registered new user: {username}");
-   }
-
-   
-   private void HandleLoginUser()
-   {
-      Console.WriteLine("Login to your account: ");
-      Console.WriteLine("Enter Username: ");
-      string username = Console.ReadLine();
-      Console.WriteLine("Enter password: ");
-      string password = Console.ReadLine();
-      _authService.AuthenticateUser(username, password);
-      currentUser = _authService.AuthenticateUser(username,password);
-      Console.WriteLine($"Welcome: {username}");
-   }
-   
-
-   private void ShowAvailableListings()
-   {
-      Console.WriteLine("Available listings");
-      foreach (var product in _marketplaceService.GetAllAvailableListings())
-      {
-         Console.WriteLine($"{product.Id}: {product.Title}");
-      }
-   }
-   private void ShowListingsDetails(int id)
-   {
-      // where the input from the user matches the id. 
-      ItemListing productById =_marketplaceService.GetListingById(id);
-      if (productById != null)
-      {
-         Console.WriteLine($"Title: {productById.Title}");
-         Console.WriteLine($"Price: {productById.Price}");
-         Console.WriteLine($"Description: {productById.Description}");
-         Console.WriteLine($"Condition: {productById.Condition}");
-         Console.WriteLine($"Category: {productById.Category}");
-         Console.WriteLine($"ListingStatus: {productById.ListingStatus}");
-         Console.WriteLine($"Seller: {productById.Seller.Username}");   
-      }
-      else
-      {
-         Console.WriteLine($"No available listings with id {id}");
-      }
-      
-   }
-   
- 
-   // UI MESSAGES
-   private void InvalidOption()
-   {
-      Console.WriteLine("Invalid option");
-   }
-
-   private void ExitMessage()
-   {
-      Console.WriteLine($"Goodbye! We hope to see you again soon");
-   }
-   
-   
-   // MENUS
-   
-   
-   // MENU LOOPS
-   public void RunMenuLoop()
-   {
-      while (true)
-      {
-         ShowMenu();
-         string choice = Console.ReadLine();
-         switch (choice)
-         {
-            case "1":
-               try
-               {
-                  HandleRegisterUser();
-               }
-               catch (Exception ex)
-               {
-                  Console.WriteLine($"error message: {ex}");
-               }
-               break;
-            case "2":
-               try
-               {
-                  HandleLoginUser();
-                  RunLoggedInMenu();
-               }
-               catch (Exception ex)
-               {
-                  Console.WriteLine($"error message: {ex}");
-               }
-            
-               break;
-            case "3":
-               try
-               {
-                  ShowAvailableListings();
-                  Console.WriteLine("Please select a listing");
-                  int productChoice= Convert.ToInt32(Console.ReadLine());
-                  ShowListingsDetails(productChoice);
-               }
-               catch (Exception ex)
-               {
-                  Console.WriteLine($"error message: {ex.Message}");
-               }
-            
-               break;
-            case "4":
-               try
-               {
-                  HandleSearchListing();
-                  Console.WriteLine("Please select a listing");
-                  int productChoice= Convert.ToInt32(Console.ReadLine());
-                  ShowListingsDetails(productChoice);
-               }
-               catch (Exception e)
-               {
-                  Console.WriteLine(e.Message);
-               }
-               break;
-            case "5":
-               ExitMessage();
-               return;
-            default:
-               InvalidOption();
-               break;
-         }
-      }
-   }
-   public void RunLoggedInMenu()
-   {
-      while (true)
-      {
-         ShowLoggedInMenu();
-         string choice = Console.ReadLine();
-         switch (choice)
-         {
-            case "1":
-               try
-               {
-                  HandleCreateListing();
-               }
-               catch (Exception ex)
-               {
-                  Console.WriteLine($"error message: {ex}");
-               }
-               break;
-            case "2":
-               try
-               {
-                  ShowAvailableListings();
-                  Console.WriteLine("Please select a listing");
-                  int productChoice= Convert.ToInt32(Console.ReadLine());
-                  ShowListingsDetails(productChoice);
-               }
-               catch (Exception ex)
-               {
-                  Console.WriteLine($"error message: {ex}");
-               }
-               break;
-            case "3":
-               ExitMessage();
-               return;
-            default:
-               InvalidOption();
-               break;
-         }
-      }
-   }
-   
-   // MENU INTERFACE
-   public void ShowMenu()
-   {
-      Console.WriteLine("Please select an option");
-      Console.WriteLine("1. Register");
-      Console.WriteLine("2. Login");
-      Console.WriteLine("3. Browse available listings");
-      Console.WriteLine("4. Search for listings");
-      Console.WriteLine("5. Exit");
-   }
-   
-   public void ShowLoggedInMenu()
-   {
-      if (currentUser != null)
-      {
-         Console.WriteLine($"Logged in: {currentUser.Username}");
-         Console.WriteLine("Please select an option");
-         Console.WriteLine("1. Create a listing");
-         Console.WriteLine("2. Browse available listings");
-         Console.WriteLine("3. Log out");
-      }
-   }
-
-   public void Show()
-   {
-      Console.WriteLine("Welcome to the Marketplace");
-      RunMenuLoop();
-   }
-}*/
-

@@ -69,7 +69,37 @@ public class MarketplaceService
         product.Seller.Sales.Add(purchase);
     }
 
+    
+    // We need to connect the review with the review property of an ItemListing. 
+    // Then we say that review.score is equal to the user input and the same for comment (? because its optional and can be null). 
+    // To calculate the average score we also need to add the review to the list ReviewsReceived. 
 
+    public void LeaveReview(ItemListing product,int score, string? comment)
+    {
+        Review review = new Review(score, comment);
+        review.Score = score;
+
+        if (review.Score > 6 || review.Score <= 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(score));
+        }
+        review.Comment = comment ?? "no comment";
+        product.Review = review;
+        product.Seller.ReviewsReceived.Add(review);
+    }
+
+    public double CalculateReviewAverage(User user)
+    {
+
+        if (user.ReviewsReceived.Count == 0)
+        {
+            return 0;
+        }
+        var averageReviewScore = user.ReviewsReceived.Select(l => l.Score).Sum() / user.ReviewsReceived.Count;
+        
+        return Math.Round(averageReviewScore, 2);
+        /*return user.ReviewsReceived.Average(r => r.Score);*/
+    }
     
     public List<ItemListing> GetAllAvailableListings()
     {

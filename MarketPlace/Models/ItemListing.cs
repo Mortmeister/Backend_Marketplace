@@ -21,6 +21,8 @@ public class ItemListing
     public Condition Condition { get; set; }
     public User Seller { get; set; }
     public User Buyer { get; set; }
+    
+    public Review Review { get; set; }
     public ListingStatus ListingStatus { get; set; } =  ListingStatus.Available;
     
 
