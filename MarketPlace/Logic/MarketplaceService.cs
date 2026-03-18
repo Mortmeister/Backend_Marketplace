@@ -25,6 +25,8 @@ public class MarketplaceService
     private List<ItemListing> Listings { get; } = new List<ItemListing>();
 
 
+    // This method creates a new listing. It creates a new list from ItemListing (description is optional). We check if a valid category was assigned, else give it Other.
+    // The if statements checks for invalid input. We add a new instance of the listing and place is it Listings, we also assign the item to a sellers list. 
     public void CreateListing(string title, string? description, decimal price, Condition condition, Category? category, User seller)
     {
         ItemListing newItem = new ItemListing(title, price, condition, seller);
@@ -42,6 +44,11 @@ public class MarketplaceService
         if (price < 0)
         {
             throw new ArgumentOutOfRangeException(nameof(price));
+        }
+
+        if (Listings.Any(l => l.Title.ToLower() == title.ToLower()))
+        {
+            throw new Exception($"{newItem.Title} is already in use. Please choose another one");
         }
         
         Listings.Add(newItem);
@@ -72,13 +79,11 @@ public class MarketplaceService
     public void PurchaseListing( User buyer,ItemListing product)
     {
         Transaction purchase = new Transaction(buyer, product);
-        product.ListingStatus = ListingStatus.Sold;
-        
-
         if (purchase.ItemListing.Seller == buyer)
         {
             throw new Exception("Seller cannot buy their own items");
         }
+        product.ListingStatus = ListingStatus.Sold;
         product.Buyer =  buyer;
         buyer.Purchases.Add(purchase);
         product.Seller.Sales.Add(purchase);

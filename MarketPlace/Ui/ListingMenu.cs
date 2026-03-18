@@ -1,3 +1,4 @@
+using MarketPlace.Enums;
 using MarketPlace.Logic;
 using MarketPlace.Models;
 namespace MarketPlace.Ui;
@@ -61,11 +62,93 @@ public class ListingMenu
         {
             Console.WriteLine($"No available listings with id {id}");
         }
+    }
+    
+    public void SeeMyListings(User currentUser)
+    {
+        if (currentUser.Items.Count == 0)
+        {
+            Console.WriteLine("You have no active listings for sale.");
+            Console.WriteLine("Press any key to continue");
+            Console.ReadKey();
+            return;
+        }
       
+        while (true)
+        {
+            Console.WriteLine("My listings");
+            foreach (var product in currentUser.Items)
+            {
+                if (product.ListingStatus == ListingStatus.Available)
+                {
+                    Console.WriteLine($"{product.Id}: {product.Title}");
+                }
+            }
+
+            Helpers.ShowEditOptions();
+            string option =  Console.ReadLine();
+            switch (option)
+            {
+                case "1":
+                    Console.WriteLine("Enter id of listing to edit");
+                    int id = int.Parse(Console.ReadLine());
+                    var currentListing = _marketplaceService.GetListingById(id);
+                    _createListingMenu.HandleEditListing(currentUser, currentListing);
+                    break;
+                case "2":
+                    return;
+                default:
+                    Helpers.InvalidOption();
+                    break;
+            }
+        }
     }
 
     public ListingMenu(MarketplaceService marketplaceService)
     {
         _marketplaceService = marketplaceService;
+        _createListingMenu = new CreateListingMenu(_marketplaceService);
     }
 }
+
+
+/*public void SeeMyListings()
+   {
+
+      if (_currentUser.Items.Count == 0)
+      {
+         Console.WriteLine("You have no active listings for sale.");
+         Console.WriteLine("Press any key to continue");
+         Console.ReadKey();
+         return;
+      }
+
+      while (true)
+      {
+         Console.WriteLine("My listings");
+         foreach (var product in _currentUser.Items)
+         {
+            if (product.ListingStatus == ListingStatus.Available)
+            {
+              Console.WriteLine($"{product.Id}: {product.Title}");
+            }
+         }
+
+         Helpers.ShowEditOptions();
+         string option =  Console.ReadLine();
+         switch (option)
+         {
+            case "1":
+               Console.WriteLine("Enter id of listing to edit");
+               int id = int.Parse(Console.ReadLine());
+               _currentListing = _marketplaceService.GetListingById(id);
+               _createListingMenu.HandleEditListing(_currentUser, _currentListing);
+               break;
+            case "2":
+               return;
+            default:
+               Helpers.InvalidOption();
+               break;
+         }
+      }
+   }*/
