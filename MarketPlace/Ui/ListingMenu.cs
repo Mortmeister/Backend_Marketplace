@@ -1,12 +1,12 @@
 using MarketPlace.Logic;
 using MarketPlace.Models;
-
 namespace MarketPlace.Ui;
 
 public class ListingMenu
 {
     private MarketplaceService _marketplaceService { get; }
     private CreateListingMenu _createListingMenu;
+    private MainMenu _mainMenu { get; }
 
     public void HandleSearchListing()
     {
@@ -29,6 +29,8 @@ public class ListingMenu
             Console.WriteLine($"{match.Id}: {match.Title}");
         }
     }
+    
+  
     
     public void ShowAvailableListings()
     {

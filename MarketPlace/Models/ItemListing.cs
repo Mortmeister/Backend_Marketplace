@@ -12,7 +12,7 @@ using MarketPlace.Enums;
 /// </summary>
 public class ItemListing
 {
-    public int Id { get; private set; }
+    public int Id { get; set; }
     static int _nextId = 1;
     public string Title { get; set; }
     public string Description { get; set; }

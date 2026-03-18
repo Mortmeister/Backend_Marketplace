@@ -128,6 +128,7 @@ public class MainMenu
                {
                   _listingMenu.ShowAvailableListings();
                   Console.WriteLine("Please select a listing");
+                  /*int productChoice = Helpers.UiHelper.SelectFromList()*/
                   int productChoice = Convert.ToInt32(Console.ReadLine());
                   _listingMenu.ShowListingsDetails(productChoice);
                   _currentListing = _marketplaceService.GetListingById(productChoice);
@@ -177,7 +178,7 @@ public class MainMenu
                   SeePurchases();
                   break;
             case "6":
-               SeeProductsForSale();
+               SeeMyListings();
                break;
             case "7":
                SeeSales();
@@ -223,6 +224,13 @@ public class MainMenu
       Console.WriteLine("Chose an option");
       Console.WriteLine("1. Purchase");
       Console.WriteLine("2. Go back");
+      
+   }
+   public void ShowEditOptions()
+   {
+      Console.WriteLine("Chose an option");
+      Console.WriteLine("1. Edit a listing");
+      Console.WriteLine("2. Go back");
    }
 
    public void Show()
@@ -257,23 +265,46 @@ public class MainMenu
 
    
    // When someone purchases my product, it should not be visible in My Listings. 
-   public void SeeProductsForSale()
+   public void SeeMyListings()
    {
-      foreach (var product in _currentUser.Items)
-      {
-         if (product.ListingStatus == ListingStatus.Available && _currentUser.Items != null)
-         {
-           Console.WriteLine($"Title: {product.Title}");
-         }
-         
-      }
+      
       if (_currentUser.Items.Count == 0)
       {
-         Console.WriteLine("You have no active listings for sale.");   
+         Console.WriteLine("You have no active listings for sale.");
+         Console.WriteLine("Press any key to continue");
+         Console.ReadKey();
+         return;
       }
       
-      Console.WriteLine("Press any key to continue");
-      Console.ReadKey();
+      while (true)
+      {
+         Console.WriteLine("My listings");
+         foreach (var product in _currentUser.Items)
+         {
+            if (product.ListingStatus == ListingStatus.Available)
+            {
+              Console.WriteLine($"{product.Id}: {product.Title}");
+            }
+         }
+         Console.WriteLine("Select an option");
+         Console.WriteLine("1. Edit listing");
+         Console.WriteLine("2. Go back");
+         string option =  Console.ReadLine();
+         switch (option)
+         {
+            case "1":
+               Console.WriteLine("Enter id of listing to edit");
+               int id = int.Parse(Console.ReadLine());
+               _currentListing = _marketplaceService.GetListingById(id);
+               _createListingMenu.HandleEditListing(_currentUser, _currentListing);
+               break;
+            case "2":
+               return;
+            default:
+               InvalidOption();
+               break;
+         }
+      }
    }
    public void SeeSales()
    {
@@ -318,14 +349,15 @@ public class MainMenu
             Console.WriteLine("Score must be a number");
          }
 
-         if (score <= 0)
+         if (success && score <= 0)
          {
             Console.WriteLine("A score must be greater than zero ");  
          }
-         if (score >= 6)
+         if (success &&  score >= 6)
          {
             Console.WriteLine("A score cannot be higher than 6 ");  
          }
+         
       }
       Console.WriteLine("Please leave a comment (optional");
       string comment = Console.ReadLine();
@@ -358,5 +390,6 @@ public class MainMenu
          }
       }
    }
-   
+
+ 
 }

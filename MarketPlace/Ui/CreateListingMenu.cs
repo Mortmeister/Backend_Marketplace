@@ -9,7 +9,7 @@ public class CreateListingMenu
    private MarketplaceService _marketplaceService { get; }
    private AuthService  _authService { get; }
    
-   int GetValidChoice(int min, int max)
+  public int GetValidChoice(int min, int max)
    {
       while (true)
       {
@@ -100,6 +100,40 @@ public class CreateListingMenu
          }
       }
       _marketplaceService.CreateListing(title,description, price, SelectConditions(), SelectCategory(),user);
+   }
+   public void HandleEditListing(User user, ItemListing item)
+   {
+      
+      Console.WriteLine("Edit listing");
+      Console.WriteLine("Enter new Title: ");
+      string title = Console.ReadLine();
+      
+      Console.WriteLine("Enter new Description: ");
+      string description = Console.ReadLine();
+      
+      Console.WriteLine("Enter new Price: ");
+      int price;
+      while (true) 
+      {
+         // For now we will force a price. One could imagine it is possible to give away free stuff. 
+         string input = Console.ReadLine();
+         bool success = int.TryParse(input, out price);
+         if (success && price > 0)
+         {
+            break;
+         }
+
+         if (!success)
+         {
+            Console.WriteLine("Price must be a number");
+         }
+
+         if (price <= 0)
+         {
+            Console.WriteLine("Price must be greater than zero ");  
+         }
+      }
+      _marketplaceService.EditListing(title,description, price, SelectConditions(), SelectCategory(),item);
    }
    
    public CreateListingMenu(MarketplaceService marketplaceService)

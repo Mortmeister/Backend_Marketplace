@@ -48,6 +48,21 @@ public class MarketplaceService
         seller.Items.Add(newItem);
     }
 
+    // We want to find the product that we want to edit. Then we want to "create" the listing again. 
+    public void EditListing(string title, string? description, decimal price, Condition condition, Category? category, ItemListing product)
+    {
+        ItemListing existing = GetListingById(product.Id);
+
+        if (product.Seller.Username != existing.Seller.Username)
+        {
+            throw new Exception("You cannot edit this listing");
+        }
+        existing.Title = title;
+        existing.Description = description;
+        existing.Price = price;
+        existing.Condition = condition;
+        existing.Category = category ?? Category.Other;
+    }
     
     // When a purchase is made, the transaction should be stored in both the seller and the buyers transaction list. 
     // We ensure the buyer is not the seller first and foremost. 
@@ -128,3 +143,4 @@ public class MarketplaceService
         return GetAllAvailableListings().Where(l => l.Category == category).ToList();
     }
 }
+

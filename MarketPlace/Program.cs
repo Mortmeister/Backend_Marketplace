@@ -26,13 +26,12 @@ class Program
         User bob = authService.RegisterUser("testUser", "testPassword1");
         User Jane = authService.RegisterUser("Hahaha", "Test123");
         User morty = authService.RegisterUser("Morty", "Morty1");
-        marketplaceService.CreateListing("testListing", "great product", 799, Condition.Good, Category.BooksAndMedia,bob);
-        marketplaceService.CreateListing("testListing2", "ok product", 1004799, Condition.New, Category.ClothingAndAccessories,bob);
-        marketplaceService.CreateListing("testListing3", "bad product", 9, Condition.Fair, Category.FurnitureAndHome,bob);
-        marketplaceService.CreateListing("Keyword", "bad product", 9, Condition.Fair, Category.Electronics,bob);
+        User morty2 = authService.RegisterUser("Morty2", "Morty2");
+       
         marketplaceService.CreateListing("Playstation", "bad product", 9, Condition.Fair, Category.Electronics,bob);
         marketplaceService.CreateListing("Xbox", "bad product", 9, Condition.Fair, Category.Electronics,bob);
-        marketplaceService.CreateListing("Bicycle", "bad product", 9, Condition.Fair, Category.SportsAndOutdoor,bob);
+        marketplaceService.CreateListing("Bicycle", "bad product", 9, Condition.Fair, Category.SportsAndOutdoor,morty);
+        marketplaceService.CreateListing("Topley", "bad product", 9, Condition.Fair, Category.SportsAndOutdoor,morty);
         marketplaceService.CreateListing("Home theater", "bad product", 9, Condition.Fair, Category.Other,Jane);
 
         menu.Show(); // Hand control to MainMenu
