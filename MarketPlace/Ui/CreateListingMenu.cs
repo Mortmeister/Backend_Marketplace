@@ -22,7 +22,8 @@ public class CreateListingMenu
          Console.Write("Invalid selection. Try again: ");
       }
    }
-   
+
+  
    //
    List<T> HandleEnumToList<T>(){
     return Enum.GetValues(typeof(T)).Cast<T>().ToList();
@@ -72,67 +73,33 @@ public class CreateListingMenu
       
       Console.WriteLine("Create listing");
       Console.WriteLine("Enter Title: ");
-      string title = Console.ReadLine();
+      string title = "";
+      title = Helpers.SetTitle(title);
       
       Console.WriteLine("Enter Description: ");
       string description = Console.ReadLine();
       
       Console.WriteLine("Enter Price: ");
-      int price;
-      while (true) 
-      {
-         // For now we will force a price. One could imagine it is possible to give away free stuff. 
-         string input = Console.ReadLine();
-         bool success = int.TryParse(input, out price);
-         if (success && price > 0)
-         {
-            break;
-         }
-
-         if (!success)
-         {
-            Console.WriteLine("Price must be a number");
-         }
-
-         if (price <= 0)
-         {
-            Console.WriteLine("Price must be greater than zero ");  
-         }
-      }
+      decimal price = 0;
+      price = Helpers.setPrice();
       _marketplaceService.CreateListing(title,description, price, SelectConditions(), SelectCategory(),user);
    }
    public void HandleEditListing(User user, ItemListing item)
    {
       
       Console.WriteLine("Edit listing");
+      
       Console.WriteLine("Enter new Title: ");
-      string title = Console.ReadLine();
+      string title = item.Title;
+      title = Helpers.SetTitle(title);
+  
       
       Console.WriteLine("Enter new Description: ");
       string description = Console.ReadLine();
       
       Console.WriteLine("Enter new Price: ");
-      int price;
-      while (true) 
-      {
-         // For now we will force a price. One could imagine it is possible to give away free stuff. 
-         string input = Console.ReadLine();
-         bool success = int.TryParse(input, out price);
-         if (success && price > 0)
-         {
-            break;
-         }
-
-         if (!success)
-         {
-            Console.WriteLine("Price must be a number");
-         }
-
-         if (price <= 0)
-         {
-            Console.WriteLine("Price must be greater than zero ");  
-         }
-      }
+      decimal price = 0;
+      price = Helpers.setPrice();
       _marketplaceService.EditListing(title,description, price, SelectConditions(), SelectCategory(),item);
    }
    
