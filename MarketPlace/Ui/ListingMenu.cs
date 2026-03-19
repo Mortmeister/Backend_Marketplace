@@ -3,12 +3,25 @@ using MarketPlace.Logic;
 using MarketPlace.Models;
 namespace MarketPlace.Ui;
 
+
+/// <summary>
+/// This file contains console UI related to viewing, searching, filtering, and managing listings.
+///
+/// This class interacts with MarketplaceService to retrieve and display data,
+/// and enables user actions such as editing and deleting listings.
+///
+/// </summary>
+
 public class ListingMenu
 {
     private MarketplaceService _marketplaceService { get; }
     private CreateListingMenu _createListingMenu;
-    private MainMenu _mainMenu { get; }
     
+    
+    //  GetValidUserListing prompts the user to select a valid listing that belongs to them.
+    //  It validates input, ensures the listing exists, belongs to the user,
+    //  and is still available.
+    //  Returns null if the user chooses to go back.
     private ItemListing? GetValidUserListing(User currentUser)
     {
         while (true)
@@ -49,36 +62,69 @@ public class ListingMenu
             return listing;
         }
     }
-
-    public void HandleSearchListing()
+    
+    public List<ItemListing> HandleSearchListing()
     {
         Console.WriteLine("Search Listing by title or description");
         string? title = Console.ReadLine();
 
-        foreach (var match in _marketplaceService.GetListingByKeyword(title))
+        if (String.IsNullOrEmpty(title))
+        {
+            Console.WriteLine("No keyword was entered");
+            return new List<ItemListing>();
+        }
+
+        var result = _marketplaceService.GetListingByKeyword(title);
+        
+        if (result == null || result.Count == 0 )
+        {
+            Console.WriteLine("No listing was found with that keyword");
+            return new List<ItemListing>();
+        }
+
+        foreach (var match in result)
         {
             Console.WriteLine($"{match.Id}: {match.Title}");
         }
+        return result;
     }
 
-    public void HandleFilterListing()
+    public List<ItemListing> HandleFilterListing()
     {
         _createListingMenu = new CreateListingMenu(_marketplaceService);
         Console.WriteLine("Filter Listing by category");
         var category = _createListingMenu.SelectCategory();
-        foreach (var match in _marketplaceService.GetListingByCategory(category))
+        var result = _marketplaceService.GetListingByCategory(category);
+        if (result == null || result.Count == 0 )
+        {
+            Console.WriteLine("No listing was found with that category");
+            return new List<ItemListing>();
+        }
+        
+        foreach (var match in result)
         {
             Console.WriteLine($"{match.Id}: {match.Title}");
         }
+        return result;
     }
     
   
     
     public void ShowAvailableListings()
     {
+        
+
+        var availableListings = _marketplaceService.GetAllAvailableListings();
+        if (availableListings.Count == 0)
+        {
+            Console.WriteLine("No available listings");
+            return;
+        }
+        
         Console.WriteLine("Available listings");
         Console.WriteLine($"{"ID", -5 } {"Title", -20} {"Price", -10} {"Condition", -10} {"Category", -10}");
-        foreach (var product in _marketplaceService.GetAllAvailableListings())
+        
+        foreach (var product in availableListings)
         {
             Console.WriteLine($"{product.Id, -5} {product.Title, -20} {product.Price, -10} {product.Condition, -10} {product.Category,-10}");
             
@@ -105,6 +151,13 @@ public class ListingMenu
         }
     }
     
+    
+    
+    // SeeMyListings displays the current user's listings and allows them to edit or delete.
+    // Only listings that are available can be modified.
+    // Users can only manage their own listings.
+    // Provides navigation options to edit, delete, or return.
+    
     public void SeeMyListings(User currentUser)
     {
         var availableListings = currentUser.Items.Where(l => l.ListingStatus == ListingStatus.Available).ToList();
@@ -119,12 +172,9 @@ public class ListingMenu
         while (true)
         {
             Console.WriteLine("My listings");
-            foreach (var product in currentUser.Items)
+            foreach (var product in availableListings)
             {
-                if (product.ListingStatus == ListingStatus.Available)
-                {
-                    Console.WriteLine($"{product.Id}: {product.Title}");
-                }
+                Console.WriteLine($"{product.Id}: {product.Title}");
             }
 
             Helpers.ShowEditOptions();
@@ -162,6 +212,5 @@ public class ListingMenu
     public ListingMenu(MarketplaceService marketplaceService)
     {
         _marketplaceService = marketplaceService;
-        _createListingMenu = new CreateListingMenu(_marketplaceService);
     }
 }

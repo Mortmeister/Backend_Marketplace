@@ -4,17 +4,16 @@ using System.Runtime.InteropServices.JavaScript;
 namespace MarketPlace.Models;
 
 
-/// <summary> A user has a username, password, a list of items posted (if any), purchases and reviews on listings (if any)</summary>
-// To increase readability I created methods for validating username and password. 
-// I invoke them before the username and password are set to ensure they never exists in an invalid state. 
+/// <summary>
+/// This file contains the model class for our Users. It contains properties for username and password with methods for validating input.
+/// </summary>
 public class User
 {
 
     public string Username { get; }
     public string Password { get; }
     
-    //TODO assign more spesific exception types. 
-    private void ValidatePassword(string password)
+    public static void ValidatePassword(string password)
     {
         bool hasNumber = password.Any(c => char.IsDigit(c));
         bool hasUpper = password.Any(c => char.IsUpper(c));
@@ -40,16 +39,16 @@ public class User
         }
     }
 
-    private void ValidateUsername(string username)
+    public static void ValidateUsername(string username)
     {
         if (string.IsNullOrEmpty(username))
         {
             throw new ArgumentException("Username is required");
         }
 
-        if (username.Length < 5)
+        if (username.Length < 4)
         {
-            throw new ArgumentException("Username must be at least 5 characters long");
+            throw new ArgumentException("Username must be at least 4 characters long");
         }
         if(username.Length > 20)
         {
@@ -57,6 +56,7 @@ public class User
         }
     }
     
+    // I added validation inside the constructor to prevent invalid Users from being created in the first place.  
     public User(string username, string password)
     {
         ValidateUsername(username);
@@ -64,6 +64,7 @@ public class User
         Username = username;
         Password = password;
     }
+    
     public List<ItemListing> Items { get; } = new List<ItemListing>();
     public List<Transaction> Purchases { get; } = new List<Transaction>();
     public List<Transaction> Sales { get; } = new List<Transaction>();

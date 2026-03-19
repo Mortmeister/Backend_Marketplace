@@ -3,6 +3,14 @@ using MarketPlace.Models;
 
 namespace MarketPlace.Ui;
 
+/// <summary>
+/// TransactionMenu handles interactions related to transactions, including purchases, reviews,
+/// and viewing purchase/sales history.
+///
+/// This class communicates with MarketplaceService to execute purchases and store reviews,
+/// while managing user input and display logic in the UI.
+/// </summary>
+
 public class TransactionMenu
 {
     private MarketplaceService _marketplaceService { get; }
@@ -37,13 +45,13 @@ public class TransactionMenu
             {
                 Console.WriteLine("A score must be greater than zero ");  
             }
-            if (success &&  score >= 6)
+            if (success &&  score > 6)
             {
                 Console.WriteLine("A score cannot be higher than 6 ");  
             }
          
         }
-        Console.WriteLine("Please leave a comment (optional");
+        Console.WriteLine("Leave a comment (optional)");
         string comment = Console.ReadLine();
         _marketplaceService.LeaveReview(itemListing, score, comment);
     }
@@ -87,15 +95,13 @@ public class TransactionMenu
       
         foreach (var product in currentUser.Purchases)
         {
-            if (currentUser.Purchases != null)
-            {
+            
                 Console.WriteLine($"Title: {product.ItemListing.Title}");
                 Console.WriteLine($"Description: {product.ItemListing.Price}");
                 Console.WriteLine($"Seller: {product.ItemListing.Seller.Username}");
                 Console.WriteLine($"Buyer: {currentUser.Username}");
                 Console.WriteLine($"Review score: {product.ItemListing.Review.Score}");
                 Console.Write($"Review comment: {product.ItemListing.Review.Comment}");
-            } 
         }
        
         Console.WriteLine("Press any key to continue");
