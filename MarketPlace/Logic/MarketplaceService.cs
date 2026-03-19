@@ -5,18 +5,14 @@ using MarketPlace.Models;
 namespace MarketPlace.Logic;
 
 /// <summary>
-
-/*Responsibilities:
-Store all items
-Create new listings
-Retrieve all listings
-Retrieve listings by seller
-Handle purchasing of listings
-Edit a listing
-Delete a listing
-Leave a review
-Fetch all reviews
-*/
+/// This file handles the core logic related to marketplace functionality.
+///
+///   Responsibilities include:
+/// - Managing listings (create, edit, delete)
+/// - Retrieving listings (all, by category, by keyword)
+/// - Handling purchases and transactions
+/// - Managing reviews and calculating average ratings
+/// 
 /// </summary>
 
 
@@ -25,8 +21,9 @@ public class MarketplaceService
     private List<ItemListing> Listings { get; } = new List<ItemListing>();
 
 
-    // This method creates a new listing. It creates a new list from ItemListing (description is optional). We check if a valid category was assigned, else give it Other.
-    // The if statements checks for invalid input. We add a new instance of the listing and place is it Listings, we also assign the item to a sellers list. 
+    // This method creates a new listing. It creates a new ItemListing object and adds it to Listings and the seller’s items list.
+    // Validates input such as price and ensures the title is unique.
+    // Sets default values for optional fields like description and category.
     public void CreateListing(string title, string? description, decimal price, Condition condition, Category? category, User seller)
     {
         ItemListing newItem = new ItemListing(title, price, condition, seller);
@@ -55,7 +52,8 @@ public class MarketplaceService
         seller.Items.Add(newItem);
     }
 
-    // We want to find the product that we want to edit. Then we want to "create" the listing again. 
+    // This method finds an existing listing and updates its properties.
+    // We ensure that only the original seller can edit the listing. 
     public void EditListing(string title, string? description, decimal price, Condition condition, Category? category, ItemListing product)
     {
         ItemListing existing = GetListingById(product.Id);
@@ -71,11 +69,10 @@ public class MarketplaceService
         existing.Category = category ?? Category.Other;
     }
     
-    // When a purchase is made, the transaction should be stored in both the seller and the buyers transaction list. 
-    // We ensure the buyer is not the seller first and foremost. 
-    // Then we say that the buyer == User buyer,
-    // We add the purchase to the transaction list purchases
-    // and vice versa add the transaction to the sales list. 
+    // This method handles the purchase of a listing.
+    // Ensures the buyer is not the seller.
+    // Marks the listing as sold, assigns the buyer,
+    // and stores the transaction in both buyer and seller records.
     public void PurchaseListing( User buyer,ItemListing product)
     {
         Transaction purchase = new Transaction(buyer, product);
@@ -96,9 +93,9 @@ public class MarketplaceService
     }
 
     
-    // We need to connect the review with the review property of an ItemListing. 
-    // Then we say that review.score is equal to the user input and the same for comment (? because its optional and can be null). 
-    // To calculate the average score we also need to add the review to the list ReviewsReceived. 
+    // This method creates and assigns a review to a completed listing.
+    // Validates that the score is within the allowed range (1–6).
+    // Also stores the review in the seller's review list for later average score calculations.
 
     public void LeaveReview(ItemListing product,int score, string? comment)
     {
@@ -121,10 +118,9 @@ public class MarketplaceService
         {
             return 0;
         }
-        var averageReviewScore = user.ReviewsReceived.Select(l => l.Score).Sum() / user.ReviewsReceived.Count;
+        var averageReviewScore = user.ReviewsReceived.Average(r => r.Score);
         
         return Math.Round(averageReviewScore, 2);
-        /*return user.ReviewsReceived.Average(r => r.Score);*/
     }
     
     public List<ItemListing> GetAllAvailableListings()
@@ -135,6 +131,7 @@ public class MarketplaceService
     
     
     
+    // // Retrieves a listing by its ID from available listings.
     public ItemListing? GetListingById(int id)
     {
         // where the input from the user matches the id. 
@@ -143,7 +140,7 @@ public class MarketplaceService
     }
 
     
-    // this returns a list. If not null, we need to display the title of the product in question.
+    // Returns a list of listings where the title or description contains the given keyword.
     public List <ItemListing>? GetListingByKeyword(string title)
     {
         return GetAllAvailableListings().Where(l => l.Title.ToLower().Contains(title.ToLower()) || l.Description.ToLower().Contains(title.ToLower())).ToList();

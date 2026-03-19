@@ -3,6 +3,16 @@ using MarketPlace.Enums;
 using MarketPlace.Logic;
 using MarketPlace.Models;
 namespace MarketPlace.Ui;
+
+
+/// <summary>
+/// This is the main entry point for the console UI.
+///
+/// This class handles authentication and user interactions,
+/// and navigates the user between different menu options. 
+///
+/// It maintains the current user session and controls the main application loop.
+/// </summary>
 public class MainMenu
 {
    User _currentUser;
@@ -23,16 +33,25 @@ public class MainMenu
       _authMenu = new AuthMenu(_authService);
       _listingMenu = new ListingMenu(_marketplaceService);
       _createListingMenu = new CreateListingMenu(_marketplaceService);
-      _transactionMenu = new TransactionMenu(marketplaceService);
+      _transactionMenu = new TransactionMenu(_marketplaceService);
    }
 
 
    private void SelectListing()
    {
       Console.WriteLine("Please select a listing");
-      int productChoice = Convert.ToInt32(Console.ReadLine());
+      if (!int.TryParse(Console.ReadLine(), out int productChoice))
+      {
+         Helpers.InvalidOption();
+         return;
+      }
       _listingMenu.ShowListingsDetails(productChoice);
       _currentListing = _marketplaceService.GetListingById(productChoice);
+      if (_currentListing == null)
+      {
+         Console.WriteLine("Invalid listing selected");
+         return;
+      }
       _transactionMenu.HandlePurchase(_currentListing, _currentUser);
    }
 
@@ -61,6 +80,10 @@ public class MainMenu
                try
                {
                   _currentUser = _authMenu.HandleLoginUser();
+                  if (_currentUser == null)
+                  {
+                     break;
+                  }
                   RunLoggedInMenu();
                }
                catch (Exception ex)
@@ -101,20 +124,27 @@ public class MainMenu
             case "2":
                try
                {
+                  var availableListingResult = _marketplaceService.GetAllAvailableListings();
                   _listingMenu.ShowAvailableListings();
-                  SelectListing();
+                  if (availableListingResult.Count > 0)
+                  {
+                     SelectListing();
+                  }
                }
                catch (Exception ex)
                {
-                  Console.WriteLine($"error message: {ex.Message}");
+                  Console.WriteLine(ex.Message);
                }
 
                break;
             case "3":
                try
                {
-                  _listingMenu.HandleSearchListing();
-                  SelectListing();
+                  var searchResult = _listingMenu.HandleSearchListing();
+                  if (searchResult.Count > 0)
+                  {
+                     SelectListing();
+                  }
                }
                catch (Exception e)
                {
@@ -125,8 +155,11 @@ public class MainMenu
             case "4":
                try
                {
-                  _listingMenu.HandleFilterListing();
-                  SelectListing();
+                  var categoryResult = _listingMenu.HandleFilterListing();
+                  if (categoryResult.Count > 0)
+                  {
+                     SelectListing();
+                  }
                }
                catch (Exception e)
                {

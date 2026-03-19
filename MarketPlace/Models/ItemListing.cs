@@ -2,13 +2,7 @@ namespace MarketPlace.Models;
 using MarketPlace.Enums;
 
 /// <summary>
-/// Store listing title
-// description -- should be required.
-// price -- Should be required. 
-// category -- can be blank
-// condition - should be required. 
-// seller - should be required. 
-// listing status  - should be set to available be default at creation. 
+/// This file contains the model class of an Item Listing. We set ListingStatus == available at initialization. 
 /// </summary>
 public class ItemListing
 {
@@ -27,7 +21,7 @@ public class ItemListing
     
 
     
-    // We dont want anyone else to set the seller, but we also want it to be required. Therefore we say if seller is null, throw new exception. 
+    // We ensure a seller is always connected to a listing by throwing an error if the value is null. 
     public ItemListing(string title, decimal price, Condition condition, User seller)
     {
         Title = title;

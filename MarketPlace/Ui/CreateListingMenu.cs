@@ -4,11 +4,21 @@ using MarketPlace.Models;
 
 namespace MarketPlace.Ui;
 
+/// <summary>
+/// CreateListingMenu handles console interaction for creating, editing, and deleting listings.
+///
+/// This class is responsible for collecting user input related to listings,
+/// presenting selectable options (such as categories and conditions),
+/// and passing the validated data to MarketplaceService.
+/// </summary>
+
 public class CreateListingMenu
 {
    private MarketplaceService _marketplaceService { get; }
-   private AuthService  _authService { get; }
    
+   // This method reads and validates a numeric menu selection within a given range.
+   // Continues prompting the user until a valid input is provided.
+   // This method is adapted from a solution in Arbeidskrav 2 (author: Craig).
   public int GetValidChoice(int min, int max)
    {
       while (true)
@@ -24,7 +34,8 @@ public class CreateListingMenu
    }
 
   
-   //
+   
+   // This converts an enum type into a list of its values for reuse, which we use for both conditions and categories. 
    List<T> HandleEnumToList<T>(){
     return Enum.GetValues(typeof(T)).Cast<T>().ToList();
    }
@@ -40,7 +51,6 @@ public class CreateListingMenu
       Console.WriteLine("Enter Category: ");
       ShowCategories();
          var categories = HandleEnumToList<Category>();
-          
          return categories[GetValidChoice(1, categories.Count)-1];
    }
    
@@ -81,7 +91,7 @@ public class CreateListingMenu
       
       Console.WriteLine("Enter Price: ");
       decimal price = 0;
-      price = Helpers.setPrice();
+      price = Helpers.SetPrice();
       _marketplaceService.CreateListing(title,description, price, SelectConditions(), SelectCategory(),user);
    }
    public void HandleEditListing(User user, ItemListing item)
@@ -99,7 +109,7 @@ public class CreateListingMenu
       
       Console.WriteLine("Enter new Price: ");
       decimal price = 0;
-      price = Helpers.setPrice();
+      price = Helpers.SetPrice();
       _marketplaceService.EditListing(title,description, price, SelectConditions(), SelectCategory(),item);
    }
 
