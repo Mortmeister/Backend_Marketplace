@@ -40,6 +40,7 @@ public class MainMenu
    public void RunMenuLoop()
    {
       while (true)
+        
       {
          Helpers.ShowMenu();
          string choice = Console.ReadLine();
@@ -164,9 +165,9 @@ public class MainMenu
          Console.WriteLine("2. Browse available listings");
          Console.WriteLine("3. Search for listings");
          Console.WriteLine("4. Filter by category");
-         Console.WriteLine("5. My purchases");
-         Console.WriteLine("6. My Listings");
-         Console.WriteLine("7. My sales");
+         Console.WriteLine($"5. My purchases ({_currentUser.Purchases.Count})");
+         Console.WriteLine($"6. My Listings ({_currentUser.Items.Count}) ");
+         Console.WriteLine($"7. My sales ({_currentUser.Sales.Count})");
          Console.WriteLine("8. Log out");
       }
    }

@@ -89,6 +89,12 @@ public class MarketplaceService
         product.Seller.Sales.Add(purchase);
     }
 
+    public void DeleteListing(ItemListing product, User seller)
+    {
+        Listings.Remove(product);
+        seller.Items.Remove(product);
+    }
+
     
     // We need to connect the review with the review property of an ItemListing. 
     // Then we say that review.score is equal to the user input and the same for comment (? because its optional and can be null). 

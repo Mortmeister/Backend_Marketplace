@@ -8,6 +8,47 @@ public class ListingMenu
     private MarketplaceService _marketplaceService { get; }
     private CreateListingMenu _createListingMenu;
     private MainMenu _mainMenu { get; }
+    
+    private ItemListing? GetValidUserListing(User currentUser)
+    {
+        while (true)
+        {
+            Console.WriteLine("Enter listing ID (or 0 to go back):");
+
+            if (!int.TryParse(Console.ReadLine(), out int id))
+            {
+                Helpers.InvalidOption();
+                continue;
+            }
+
+            if (id == 0)
+            {
+                return null;
+            }
+
+            var listing = _marketplaceService.GetListingById(id);
+
+            if (listing == null)
+            {
+                Console.WriteLine("Listing not found.");
+                continue;
+            }
+
+            if (listing.Seller != currentUser)
+            {
+                Console.WriteLine("You can only modify your own listings.");
+                continue;
+            }
+
+            if (listing.ListingStatus != ListingStatus.Available)
+            {
+                Console.WriteLine("Listing is not available.");
+                continue;
+            }
+
+            return listing;
+        }
+    }
 
     public void HandleSearchListing()
     {
@@ -66,7 +107,8 @@ public class ListingMenu
     
     public void SeeMyListings(User currentUser)
     {
-        if (currentUser.Items.Count == 0)
+        var availableListings = currentUser.Items.Where(l => l.ListingStatus == ListingStatus.Available).ToList();
+        if (availableListings.Count == 0)
         {
             Console.WriteLine("You have no active listings for sale.");
             Console.WriteLine("Press any key to continue");
@@ -90,12 +132,25 @@ public class ListingMenu
             switch (option)
             {
                 case "1":
-                    Console.WriteLine("Enter id of listing to edit");
-                    int id = int.Parse(Console.ReadLine());
-                    var currentListing = _marketplaceService.GetListingById(id);
-                    _createListingMenu.HandleEditListing(currentUser, currentListing);
-                    break;
+                    Console.WriteLine($"Enter id of listing to edit");
+                    
+                        var currentListing = GetValidUserListing(currentUser);
+                        if (currentListing == null)
+                        {
+                            break;
+                        }
+                        _createListingMenu.HandleEditListing(currentUser, currentListing);
+                        break;    
                 case "2":
+                    Console.WriteLine("Enter id of listing to delete");
+                    var listing = GetValidUserListing(currentUser);
+                    if (listing == null)
+                    {
+                        break;
+                    }
+                    _createListingMenu.HandleDeleteListing(currentUser, listing);
+                    break;
+                case "3":
                     return;
                 default:
                     Helpers.InvalidOption();
@@ -110,45 +165,3 @@ public class ListingMenu
         _createListingMenu = new CreateListingMenu(_marketplaceService);
     }
 }
-
-
-/*public void SeeMyListings()
-   {
-
-      if (_currentUser.Items.Count == 0)
-      {
-         Console.WriteLine("You have no active listings for sale.");
-         Console.WriteLine("Press any key to continue");
-         Console.ReadKey();
-         return;
-      }
-
-      while (true)
-      {
-         Console.WriteLine("My listings");
-         foreach (var product in _currentUser.Items)
-         {
-            if (product.ListingStatus == ListingStatus.Available)
-            {
-              Console.WriteLine($"{product.Id}: {product.Title}");
-            }
-         }
-
-         Helpers.ShowEditOptions();
-         string option =  Console.ReadLine();
-         switch (option)
-         {
-            case "1":
-               Console.WriteLine("Enter id of listing to edit");
-               int id = int.Parse(Console.ReadLine());
-               _currentListing = _marketplaceService.GetListingById(id);
-               _createListingMenu.HandleEditListing(_currentUser, _currentListing);
-               break;
-            case "2":
-               return;
-            default:
-               Helpers.InvalidOption();
-               break;
-         }
-      }
-   }*/

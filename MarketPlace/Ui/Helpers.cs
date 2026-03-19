@@ -1,3 +1,5 @@
+using MarketPlace.Models;
+
 namespace MarketPlace.Ui;
 
 public static class Helpers
@@ -32,8 +34,10 @@ public static class Helpers
     {
         Console.WriteLine("Chose an option");
         Console.WriteLine("1. Edit a listing");
-        Console.WriteLine("2. Go back");
+        Console.WriteLine("2. Remove listing");
+        Console.WriteLine("3. Go back");
     }
+    
 
     public static bool IsValidPrice(decimal price)
     {
