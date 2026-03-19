@@ -102,6 +102,11 @@ public class CreateListingMenu
       price = Helpers.setPrice();
       _marketplaceService.EditListing(title,description, price, SelectConditions(), SelectCategory(),item);
    }
+
+   public void HandleDeleteListing(User user, ItemListing item)
+   {
+      _marketplaceService.DeleteListing(item, user);
+   }
    
    public CreateListingMenu(MarketplaceService marketplaceService)
    {
