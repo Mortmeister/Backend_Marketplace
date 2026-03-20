@@ -160,6 +160,7 @@ public class ListingMenu
     
     public void SeeMyListings(User currentUser)
     {
+        _createListingMenu = new CreateListingMenu(_marketplaceService);
         var availableListings = currentUser.Items.Where(l => l.ListingStatus == ListingStatus.Available).ToList();
         if (availableListings.Count == 0)
         {
