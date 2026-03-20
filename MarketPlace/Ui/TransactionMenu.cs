@@ -101,7 +101,8 @@ public class TransactionMenu
                 Console.WriteLine($"Seller: {product.ItemListing.Seller.Username}");
                 Console.WriteLine($"Buyer: {currentUser.Username}");
                 Console.WriteLine($"Review score: {product.ItemListing.Review.Score}");
-                Console.Write($"Review comment: {product.ItemListing.Review.Comment}");
+                Console.WriteLine($"Review comment: {product.ItemListing.Review.Comment}");
+                Console.WriteLine($"Purchased at: {product.SaleTime}");
         }
        
         Console.WriteLine("Press any key to continue");
@@ -116,7 +117,8 @@ public class TransactionMenu
                 Console.WriteLine($"Title: {product.ItemListing.Title}");
                 Console.WriteLine($"Description: {product.ItemListing.Buyer.Username}");
                 Console.WriteLine($"Review score: {product.ItemListing.Review.Score}");
-                Console.Write($"Review comment: {product.ItemListing.Review.Comment}");   
+                Console.WriteLine($"Sold at: {product.SaleTime}");
+                Console.WriteLine($"Review comment: {product.ItemListing.Review.Comment}");
             }
         }
 

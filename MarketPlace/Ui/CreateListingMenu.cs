@@ -18,7 +18,7 @@ public class CreateListingMenu
    
    // This method reads and validates a numeric menu selection within a given range.
    // Continues prompting the user until a valid input is provided.
-   // This method is adapted from a solution in Arbeidskrav 2 (author: Craig).
+   // This method is adapted from a solution in Arbeidskrav 2 (author: Craig Marais).
   public int GetValidChoice(int min, int max)
    {
       while (true)

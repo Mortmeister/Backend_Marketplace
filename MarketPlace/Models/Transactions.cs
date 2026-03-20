@@ -9,11 +9,13 @@ public class Transaction
 {
     User _userBuyer;
     public ItemListing ItemListing { get;}
+    public DateTime SaleTime { get;}
 
     public Transaction(User buyer, ItemListing itemListing)
     {
         _userBuyer = buyer;
         ItemListing = itemListing;
+        SaleTime = DateTime.Now;
     }
 }
 
