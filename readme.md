@@ -31,6 +31,18 @@ review score.
   dotnet build
   dotnet run
 ```
+## Development Process
+
+This project was developed using an iterative workflow with Git and GitHub.
+
+- Tasks were planned and tracked using a Kanban board.
+- Development was organized into feature branches.
+
+
+Pull request descriptions and the Kanban board are available in the linked GitHub repository below.
+
+- Github repository: https://github.com/Mortmeister/Backend_Marketplace
+- Github Kanban board: https://github.com/users/Mortmeister/projects/9
 
 ## Design Decisions
 My main goal was to avoid tightly nested and overly complicated code,
